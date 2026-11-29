@@ -1,9 +1,8 @@
 # GoldHEN Quick Launch
 
-A small PS4 homebrew shortcut for opening the PS4 Internet Browser at a host selector page. The selector contains the six user-approved host links and a Custom URL field.
+A self-contained PS4 homebrew launcher for PS4 firmware 9.00. It opens the built-in Internet Browser to an embedded selector page. The selector is stored inside the app as a data URL: no website, web hosting, GitHub Pages, or separate selector download is required.
 
 ## Included hosts
-
 - Nazky PSFree — https://nazky.github.io/PSFree/
 - WebKitty — https://webkitty.arabpixel.net/
 - Raw13G — https://raw13g.github.io/
@@ -11,24 +10,16 @@ A small PS4 homebrew shortcut for opening the PS4 Internet Browser at a host sel
 - Karo218 — https://karo218.ir/
 - PS4Boot — https://ps4boot.github.io/
 
-The app calls `sceSystemServiceLaunchWebBrowser()` to open the hosted selector. The selector then navigates to the selected host. Custom URLs are limited to HTTP/HTTPS.
+The embedded selector also has a Custom URL option. It accepts only URLs beginning with http:// or https://.
 
 ## Build
-
-The GitHub Actions workflow downloads OpenOrbis PS4 Toolchain v0.5.4, builds the homebrew ELF/SELF, packages it as a PKG, and deploys the selector page to GitHub Pages.
+The GitHub Actions workflow downloads OpenOrbis PS4 Toolchain v0.5.4, builds the homebrew ELF/SELF, packages it as a PKG, and uploads the PKG artifact.
 
 1. Open the repository's **Actions** tab.
-2. Run **Build GoldHEN Quick Launch** using **Run workflow**, or push a commit to `main`.
-3. Download the `GoldHEN-Quick-Launch-PS4-PKG` artifact from the completed run.
+2. Run **Build GoldHEN Quick Launch** using **Run workflow**, or push a commit to main.
+3. Download the **GoldHEN-Quick-Launch-PS4-PKG** artifact from the completed run.
 
-If GitHub Pages has not been enabled for this repository, set **Settings → Pages → Build and deployment → Source → GitHub Actions**, then rerun the workflow.
+## Install and limitations
+This is a homebrew PKG, not an official PlayStation application. Installing it requires an already-enabled homebrew environment and a package installer. It does not exploit the console, install GoldHEN, or bypass firmware security.
 
-## Install
-
-This is a homebrew PKG, not an official PlayStation application. Installing it requires an already-enabled homebrew environment and a package installer. It does not exploit the console, install GoldHEN, or bypass firmware security. The browser shortcut is designed around the user's PS4 9.00 setup; the selector itself is ordinary static HTML.
-
-## Important limitations
-
-- The app requires an internet connection to load the hosted selector and the chosen host.
-- A host may be offline, changed, or incompatible at any time. The list is not a guarantee of current exploit compatibility.
-- The browser launch call and PKG must still be tested on the actual PS4. A successful GitHub Actions build only proves that the package compiled and packaged.
+The selector is embedded in the PKG, so it does not need internet access to display. Internet access is required to open a selected host. The target PS4 browser's support for data: URLs must be verified; if it refuses the embedded page, a native on-console menu implementation will be needed instead. Host uptime and exploit compatibility are not guaranteed.
