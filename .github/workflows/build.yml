@@ -70,6 +70,6 @@ jobs:
       - name: Upload installable package artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GoldHEN-Quick-Launch-v1.10
+          name: GoldHEN-Quick-Launch-v1.11
           path: IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
           if-no-files-found: error
