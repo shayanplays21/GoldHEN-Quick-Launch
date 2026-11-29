@@ -44,18 +44,18 @@ sce_sys/param.sfo: Makefile
 
 sce_sys/about/right.sprx: Makefile
 	mkdir -p sce_sys/about
-	test -s $(TOOLCHAIN)/modules/right.sprx
-	cp $(TOOLCHAIN)/modules/right.sprx $@
+	test -s $(TOOLCHAIN)/src/modules/right.sprx
+	cp $(TOOLCHAIN)/src/modules/right.sprx $@
 
 sce_module/libc.prx: Makefile
 	mkdir -p sce_module
-	test -s $(TOOLCHAIN)/modules/libc.prx
-	cp $(TOOLCHAIN)/modules/libc.prx $@
+	test -s $(TOOLCHAIN)/src/modules/libc.prx
+	cp $(TOOLCHAIN)/src/modules/libc.prx $@
 
 sce_module/libSceFios2.prx: Makefile
 	mkdir -p sce_module
-	test -s $(TOOLCHAIN)/modules/libSceFios2.prx
-	cp $(TOOLCHAIN)/modules/libSceFios2.prx $@
+	test -s $(TOOLCHAIN)/src/modules/libSceFios2.prx
+	cp $(TOOLCHAIN)/src/modules/libSceFios2.prx $@
 
 pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx
 	$(CREATE_GP4) -out $@ --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx"

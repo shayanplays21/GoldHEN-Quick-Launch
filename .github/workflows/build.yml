@@ -38,9 +38,9 @@ jobs:
           test -x "$ROOT/bin/linux/create-fself"
           test -x "$ROOT/bin/linux/create-gp4"
           test -x "$ROOT/bin/linux/PkgTool.Core"
-          test -s "$ROOT/modules/right.sprx"
-          test -s "$ROOT/modules/libc.prx"
-          test -s "$ROOT/modules/libSceFios2.prx"
+          test -s "$ROOT/src/modules/right.sprx"
+          test -s "$ROOT/src/modules/libc.prx"
+          test -s "$ROOT/src/modules/libSceFios2.prx"
 
       - name: Install .NET runtime for package tools
         uses: actions/setup-dotnet@v4
