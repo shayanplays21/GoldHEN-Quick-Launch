@@ -38,6 +38,9 @@ jobs:
           test -x "$ROOT/bin/linux/create-fself"
           test -x "$ROOT/bin/linux/create-gp4"
           test -x "$ROOT/bin/linux/PkgTool.Core"
+          test -s "$ROOT/modules/right.sprx"
+          test -s "$ROOT/modules/libc.prx"
+          test -s "$ROOT/modules/libSceFios2.prx"
 
       - name: Install .NET runtime for package tools
         uses: actions/setup-dotnet@v4
@@ -62,14 +65,22 @@ jobs:
           test -s eboot.bin
           test -s sce_sys/param.sfo
           test -s sce_sys/icon0.png
+          test -s sce_sys/about/right.sprx
+          test -s sce_module/libc.prx
+          test -s sce_module/libSceFios2.prx
           test -s pkg.gp4
           test -s IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
+          grep -q 'libSceSystemService' build/dynamic-dependencies.txt
+          grep -q 'libSceUserService' build/dynamic-dependencies.txt
+          grep -q 'sce_sys/about/right.sprx' pkg.gp4
+          grep -q 'sce_module/libc.prx' pkg.gp4
+          grep -q 'sce_module/libSceFios2.prx' pkg.gp4
           file eboot.bin IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
           ls -lh IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
 
       - name: Upload installable package artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GoldHEN-Quick-Launch-v1.11
+          name: GoldHEN-Quick-Launch-v1.12
           path: IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
           if-no-files-found: error

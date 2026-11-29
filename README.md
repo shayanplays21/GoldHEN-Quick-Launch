@@ -1,17 +1,23 @@
 # GoldHEN Quick Launch
 
-A minimal PS4 homebrew launcher. It opens the PS4 built-in browser on a selector page containing six host shortcuts and a custom URL option.
+A small PS4 homebrew PKG that opens the PS4's built-in browser on a selector page with six host shortcuts and a custom URL field.
 
-## v1.11 runtime fix
+## v1.12 changes
 
-The browser API is **not** linked as a normal SystemService dependency. The app now:
+This version follows the actual PS4 browser sample and the OpenOrbis homebrew package layout instead of dynamically loading SystemService by hand.
 
-1. Loads /system/common/lib/libSceSystemService.sprx using sceKernelLoadStartModule.
-2. Resolves sceSystemServiceLaunchWebBrowser from that module with sceKernelDlsym.
-3. Checks both calls for errors and checks that the resolved function pointer is non-null.
-4. Calls the resolved function with the selector URL.
+- Initializes `sceUserServiceInitialize(NULL)` before launching the browser.
+- Calls `sceSystemServiceLaunchWebBrowser(uri, NULL)` using the normal linked system-library import.
+- Links both `libSceSystemService` and `libSceUserService`.
+- Includes the OpenOrbis runtime package files: `sce_sys/about/right.sprx`, `sce_module/libc.prx`, and `sce_module/libSceFios2.prx`.
+- Opens a commit-pinned HTTPS selector page served as HTML by jsDelivr. It no longer depends on a `data:` URL.
+- Uses a visible custom URL text field, which is easier to operate with the PS4 on-screen keyboard than a JavaScript prompt.
 
-This follows the PS4 userland module-loading and symbol-resolution model documented by PS4 SDK references. The build also inspects the ELF dynamic dependencies and fails if a direct libSceSystemService dependency sneaks back in.
+## Reference implementations
+
+The browser call and UserService initialization follow the [PS4 browser sample in ps4-payload-dev/sdk](https://github.com/ps4-payload-dev/sdk/blob/908baf5b1ac3b48bac0bebf213753d65e25e3c77/samples/browser/main.c) and its [Makefile](https://github.com/ps4-payload-dev/sdk/blob/908baf5b1ac3b48bac0bebf213753d65e25e3c77/samples/browser/Makefile).
+
+The package layout follows the [OpenOrbis hello_world sample Makefile](https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/blob/master/samples/hello_world/Makefile) and the [RommPS PS4 homebrew package recipe](https://github.com/s0liton/RommPS/blob/9d2df37dc69eb501c225210163266ddd83febde5/platform/ps4/ps4.mk).
 
 ## Hosts
 
@@ -22,16 +28,14 @@ This follows the PS4 userland module-loading and symbol-resolution model documen
 - [Karo218](https://karo218.ir/)
 - [PS4Boot](https://ps4boot.github.io/)
 
-The selector also supports a custom HTTP or HTTPS URL.
-
 ## Build
 
-The GitHub Actions workflow installs OpenOrbis Toolchain v0.5.4, validates the source, generates the selector header and package icon, builds the ELF/SELF/PKG, checks the ELF dependencies and package contents, and uploads the final PKG.
+GitHub Actions installs OpenOrbis Toolchain v0.5.4, validates the source, builds the ELF and SELF, checks the required dynamic imports, stages the OpenOrbis runtime modules, builds the PKG, checks the package layout, and uploads the final PKG.
 
-Download the artifact named **GoldHEN-Quick-Launch-v1.11** from the successful workflow run.
+Download the artifact named **GoldHEN-Quick-Launch-v1.12** from the successful workflow run.
 
 ## Limitations
 
 This is a homebrew PKG. Installing it requires an already-enabled homebrew environment and a package installer. It does not jailbreak the console or install GoldHEN.
 
-The build can verify compilation, ELF dependencies, and package structure, but it cannot emulate the PS4 browser or prove the launcher works on physical firmware. Hardware testing is still required.
+A successful build proves compilation and package structure, not that the browser opens on a physical PS4. Hardware testing is still required.

@@ -1,12 +1,13 @@
 TITLE       := GoldHEN Quick Launch
-VERSION     := 1.11
+VERSION     := 1.12
 TITLE_ID    := BREW00991
 CONTENT_ID  := IV0000-BREW00991_00-QUICKLAUNCH00001
 
 TOOLCHAIN   := $(OO_PS4_TOOLCHAIN)
 INTDIR      := build
-CFLAGS      := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -I$(INTDIR)
-LDFLAGS     := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib -lc -lkernel $(TOOLCHAIN)/lib/crt1.o
+CFLAGS      := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -O2 -Wall -Wextra -Wno-unused-parameter -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include
+LIBS        := -lc -lkernel -lSceSystemService -lSceUserService
+LDFLAGS     := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib $(LIBS) $(TOOLCHAIN)/lib/crt1.o
 PKGTOOL     := $(TOOLCHAIN)/bin/linux/PkgTool.Core
 CREATE_FSELF:= $(TOOLCHAIN)/bin/linux/create-fself
 CREATE_GP4  := $(TOOLCHAIN)/bin/linux/create-gp4
@@ -17,16 +18,14 @@ all: $(CONTENT_ID).pkg
 $(INTDIR):
 	mkdir -p $(INTDIR)
 
-$(INTDIR)/selector.h: assets/selector.html scripts/embed_selector.py | $(INTDIR)
-	python3 scripts/embed_selector.py assets/selector.html $@
-
-$(INTDIR)/main.o: src/main.c $(INTDIR)/selector.h
+$(INTDIR)/main.o: src/main.c | $(INTDIR)
 	clang $(CFLAGS) -o $@ $<
 
 eboot.bin: $(INTDIR)/main.o
 	ld.lld $(INTDIR)/main.o -o $(INTDIR)/launcher.elf $(LDFLAGS)
 	readelf -d $(INTDIR)/launcher.elf > $(INTDIR)/dynamic-dependencies.txt
-	! grep -q 'libSceSystemService' $(INTDIR)/dynamic-dependencies.txt
+	grep -q 'libSceSystemService' $(INTDIR)/dynamic-dependencies.txt
+	grep -q 'libSceUserService' $(INTDIR)/dynamic-dependencies.txt
 	$(CREATE_FSELF) -in=$(INTDIR)/launcher.elf -out=$(INTDIR)/launcher.oelf --eboot "eboot.bin" --paid 0x3800000000000011
 
 sce_sys/param.sfo: Makefile
@@ -43,11 +42,26 @@ sce_sys/param.sfo: Makefile
 	$(PKGTOOL) sfo_setentry $@ TITLE_ID --type Utf8 --maxsize 12 --value '$(TITLE_ID)'
 	$(PKGTOOL) sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 
-pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png
-	$(CREATE_GP4) -out $@ --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png"
+sce_sys/about/right.sprx: Makefile
+	mkdir -p sce_sys/about
+	test -s $(TOOLCHAIN)/modules/right.sprx
+	cp $(TOOLCHAIN)/modules/right.sprx $@
+
+sce_module/libc.prx: Makefile
+	mkdir -p sce_module
+	test -s $(TOOLCHAIN)/modules/libc.prx
+	cp $(TOOLCHAIN)/modules/libc.prx $@
+
+sce_module/libSceFios2.prx: Makefile
+	mkdir -p sce_module
+	test -s $(TOOLCHAIN)/modules/libSceFios2.prx
+	cp $(TOOLCHAIN)/modules/libSceFios2.prx $@
+
+pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx
+	$(CREATE_GP4) -out $@ --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx"
 
 $(CONTENT_ID).pkg: pkg.gp4
 	$(PKGTOOL) pkg_build $< .
 
 clean:
-	rm -rf $(INTDIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo
+	rm -rf $(INTDIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx

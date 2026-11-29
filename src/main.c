@@ -1,38 +1,38 @@
-#include <stddef.h>
 #include <stdint.h>
-#include <orbis/libkernel.h>
+#include <orbis/UserService.h>
 
-#include "selector.h"
+/*
+ * This is the PS4 system browser API. OpenOrbis currently declares this
+ * export without its arguments, so keep the verified PS4 SDK signature here.
+ */
+extern int32_t sceSystemServiceLaunchWebBrowser(const char *uri, void *param);
 
-#define SYSTEM_SERVICE_PATH "/system/common/lib/libSceSystemService.sprx"
-
-typedef int32_t (*BrowserLaunchFunction)(const char *uri, void *param);
+#define SELECTOR_URL "https://cdn.jsdelivr.net/gh/shayanplays21/GoldHEN-Quick-Launch@b2926356b0a61211c681454c8dfb4db6047e106e/assets/selector.html"
+#define USER_SERVICE_ALREADY_INITIALIZED ((uint32_t)0x80960003u)
 
 int main(void) {
     /*
-     * Resolve the browser API from the loaded SystemService module.
-     * Do not link libSceSystemService as a normal import: the module is
-     * loaded at runtime and its export is obtained with sceKernelDlsym.
+     * The PS4 browser sample initializes UserService before requesting the
+     * browser. The libraries are linked normally so the app CRT loads them.
      */
-    int32_t module_handle = (int32_t)sceKernelLoadStartModule(
-        SYSTEM_SERVICE_PATH, 0, NULL, 0, NULL, NULL
-    );
-    if (module_handle < 0) {
-        return module_handle;
+    int32_t user_result = sceUserServiceInitialize(NULL);
+    if (user_result != 0 &&
+        (uint32_t)user_result != USER_SERVICE_ALREADY_INITIALIZED) {
+        return user_result;
     }
 
-    BrowserLaunchFunction launch_browser = NULL;
-    int32_t result = sceKernelDlsym(
-        module_handle,
-        "sceSystemServiceLaunchWebBrowser",
-        (void **)&launch_browser
-    );
-    if (result < 0) {
-        return result;
-    }
-    if (launch_browser == NULL) {
-        return -1;
+    int32_t browser_result = sceSystemServiceLaunchWebBrowser(SELECTOR_URL, NULL);
+
+    /*
+     * Do not terminate a UserService instance that was already initialized
+     * by the system or another component.
+     */
+    if (user_result == 0) {
+        int32_t terminate_result = sceUserServiceTerminate();
+        if (browser_result == 0 && terminate_result != 0) {
+            return terminate_result;
+        }
     }
 
-    return launch_browser(SELECTOR_URL, NULL);
+    return browser_result;
 }
