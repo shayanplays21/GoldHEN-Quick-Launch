@@ -21,7 +21,7 @@ else
 $(error This workflow currently builds on Linux only)
 endif
 
-.PHONY: all clean support-files
+.PHONY: all clean
 all: $(CONTENT_ID).pkg
 
 $(INTDIR):
@@ -48,24 +48,14 @@ sce_sys/param.sfo: Makefile
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_setentry $@ TITLE_ID --type Utf8 --maxsize 12 --value '$(TITLE_ID)'
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 
-# Include the support modules shipped with the official OpenOrbis Piglet sample.
-support-files:
-	mkdir -p sce_sys/about sce_module
-	cp $(TOOLCHAIN)/samples/piglet/sce_sys/about/right.sprx sce_sys/about/right.sprx
-	cp $(TOOLCHAIN)/samples/piglet/sce_module/libc.prx sce_module/libc.prx
-	cp $(TOOLCHAIN)/samples/piglet/sce_module/libSceFios2.prx sce_module/libSceFios2.prx
-
-pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png support-files
+pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png
 	@test -s eboot.bin
 	@test -s sce_sys/param.sfo
 	@test -s sce_sys/icon0.png
-	@test -s sce_sys/about/right.sprx
-	@test -s sce_module/libc.prx
-	@test -s sce_module/libSceFios2.prx
-	$(TOOLCHAIN)/bin/$(CDIR)/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx"
+	$(TOOLCHAIN)/bin/$(CDIR)/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png"
 
 $(CONTENT_ID).pkg: pkg.gp4
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core pkg_build $< .
 
 clean:
-	rm -rf $(INTDIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/about sce_module
+	rm -rf $(INTDIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo
