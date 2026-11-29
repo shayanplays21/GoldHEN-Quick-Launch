@@ -60,7 +60,7 @@ jobs:
           grep -q 'libSceVideoOut' build/dynamic-dependencies.txt
           grep -q 'libScePad' build/dynamic-dependencies.txt
           file eboot.bin IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
-          test $(find . -maxdepth 1 -name '*.bin' | wc -l) -eq 10
+          test $(find . -maxdepth 1 -name '*.bin' ! -name 'eboot.bin' | wc -l) -eq 10
           grep -q 'app2usb.bin' pkg.gp4
           grep -q 'todex.bin' pkg.gp4
           ls -lh IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
