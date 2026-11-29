@@ -1,5 +1,5 @@
-TITLE := GoldHEN Quick Launch
-VERSION := 2.00
+TITLE := GoldHEN Payloads
+VERSION := 3.00
 TITLE_ID := BREW00991
 CONTENT_ID := IV0000-BREW00991_00-QUICKLAUNCH00001
 TOOLCHAIN := $(OO_PS4_TOOLCHAIN)
@@ -57,7 +57,7 @@ sce_module/libSceFios2.prx: Makefile
 	test -s $(TOOLCHAIN)/src/modules/libSceFios2.prx
 	cp $(TOOLCHAIN)/src/modules/libSceFios2.prx $@
 pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx $(BUILTIN_FILES)
-	@for f in $(BUILTIN_FILES); do test -s "$f" || exit 1; test "$(od -An -tx1 -N1 "$f" | tr -d ' \\n')" = "e9" || { echo "Invalid PS4 payload: $f"; exit 1; }; done
+	@for f in $(BUILTIN_FILES); do test -s "$f" || exit 1; test "$(od -An -tx1 -N1 "$f" | xargs)" = "e9" || { echo "Invalid PS4 payload: $f"; exit 1; }; done
 	$(CREATE_GP4) -out $@ --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx $(BUILTIN_FILES)"
 $(CONTENT_ID).pkg: pkg.gp4
 	$(PKGTOOL) pkg_build $< .
