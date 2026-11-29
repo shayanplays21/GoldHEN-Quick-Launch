@@ -1,9 +1,5 @@
 #include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
 
-int32_t sceUserServiceInitialize(void *param);
-int32_t sceUserServiceTerminate(void);
 int32_t sceSystemServiceLaunchWebBrowser(const char *uri, void *param);
 
 /* Embedded selector: no hosted webpage is needed. */
@@ -34,16 +30,6 @@ static const char SELECTOR_URL[] =
     "IG9yIGh0dHBzOi8vJyk7cmV0dXJufWxvY2F0aW9uLmhyZWY9dX08L3NjcmlwdD4=";
 
 int main(void) {
-    int32_t result = sceUserServiceInitialize(NULL);
-    if (result != 0) {
-        fprintf(stderr, "UserService initialization failed: 0x%08X\n", (unsigned int)result);
-        return EXIT_FAILURE;
-    }
-    result = sceSystemServiceLaunchWebBrowser(SELECTOR_URL, NULL);
-    sceUserServiceTerminate();
-    if (result != 0) {
-        fprintf(stderr, "Browser launch failed: 0x%08X\n", (unsigned int)result);
-        return EXIT_FAILURE;
-    }
-    return EXIT_SUCCESS;
+    /* UserService is not needed to open the browser. Keep startup minimal. */
+    return sceSystemServiceLaunchWebBrowser(SELECTOR_URL, NULL);
 }
