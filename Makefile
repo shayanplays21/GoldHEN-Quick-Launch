@@ -11,10 +11,16 @@ LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TO
 PKGTOOL := $(TOOLCHAIN)/bin/linux/PkgTool.Core
 CREATE_FSELF := $(TOOLCHAIN)/bin/linux/create-fself
 CREATE_GP4 := $(TOOLCHAIN)/bin/linux/create-gp4
-.PHONY: all clean
+BUILTIN_PAYLOADS := app2usb.bin backup.bin disable_aslr.bin disable_updates.bin dumper.bin enable_updates.bin ftp.bin history_blocker.bin restore.bin todex.bin
+BUILTIN_FILES := $(addprefix payloads/,$(BUILTIN_PAYLOADS))
+.PHONY: all clean payloads
 all: $(CONTENT_ID).pkg
 $(INTDIR):
 	mkdir -p $(INTDIR)
+payloads:
+	mkdir -p payloads
+payloads/%.bin: | payloads
+	curl -fL --retry 3 "https://raw.githubusercontent.com/hippie68/hippie68.github.io/main/900/$*.bin" -o "$@"
 $(INTDIR)/main.o: src/main.cpp src/graphics.h | $(INTDIR)
 	clang++ $(CXXFLAGS) -Isrc -o $@ $<
 $(INTDIR)/graphics.o: src/graphics.cpp src/graphics.h | $(INTDIR)
@@ -50,8 +56,9 @@ sce_module/libSceFios2.prx: Makefile
 	mkdir -p sce_module
 	test -s $(TOOLCHAIN)/src/modules/libSceFios2.prx
 	cp $(TOOLCHAIN)/src/modules/libSceFios2.prx $@
-pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx
-	$(CREATE_GP4) -out $@ --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx"
+pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx $(BUILTIN_FILES)
+	@for f in $(BUILTIN_FILES); do test -s "$f" || exit 1; test "$(od -An -tx1 -N1 "$f" | tr -d ' \\n')" = "e9" || { echo "Invalid PS4 payload: $f"; exit 1; }; done
+	$(CREATE_GP4) -out $@ --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx $(BUILTIN_FILES)"
 $(CONTENT_ID).pkg: pkg.gp4
 	$(PKGTOOL) pkg_build $< .
 clean:
