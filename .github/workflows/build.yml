@@ -1,30 +1,23 @@
 name: Build GoldHEN Quick Launch
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: goldhen-quick-launch-pkg
   cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install build dependencies
+      - uses: actions/checkout@v4
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential clang lld make python3-pip file
           python3 -m pip install --user Pillow
-
       - name: Install OpenOrbis toolchain
         run: |
           mkdir -p "$RUNNER_TEMP/openorbis"
@@ -41,26 +34,20 @@ jobs:
           test -s "$ROOT/src/modules/right.sprx"
           test -s "$ROOT/src/modules/libc.prx"
           test -s "$ROOT/src/modules/libSceFios2.prx"
-
-      - name: Install .NET runtime for package tools
-        uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
-
-      - name: Validate source project
+      - name: Validate source
         run: python3 scripts/validate_project.py
-
-      - name: Generate package icon
+      - name: Generate icon
         run: |
           mkdir -p sce_sys
           python3 scripts/make_icon.py
-
-      - name: Build PS4 package
+      - name: Build PKG
         env:
           DOTNET_ROLL_FORWARD: Major
         run: make
-
-      - name: Validate package contents
+      - name: Validate package
         run: |
           test -s eboot.bin
           test -s sce_sys/param.sfo
@@ -70,17 +57,12 @@ jobs:
           test -s sce_module/libSceFios2.prx
           test -s pkg.gp4
           test -s IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
-          grep -q 'libSceSystemService' build/dynamic-dependencies.txt
-          grep -q 'libSceUserService' build/dynamic-dependencies.txt
-          grep -q 'sce_sys/about/right.sprx' pkg.gp4
-          grep -q 'sce_module/libc.prx' pkg.gp4
-          grep -q 'sce_module/libSceFios2.prx' pkg.gp4
+          grep -q 'libSceVideoOut' build/dynamic-dependencies.txt
+          grep -q 'libScePad' build/dynamic-dependencies.txt
           file eboot.bin IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
           ls -lh IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
-
-      - name: Upload installable package artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: GoldHEN-Quick-Launch-v1.12
+          name: GoldHEN-Quick-Launch-v2.00
           path: IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
           if-no-files-found: error

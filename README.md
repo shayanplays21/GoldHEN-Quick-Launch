@@ -1,41 +1,24 @@
-# GoldHEN Quick Launch
+# GoldHEN Quick Launch — Native PS4 payload manager
 
-A small PS4 homebrew PKG that opens the PS4's built-in browser on a selector page with six host shortcuts and a custom URL field.
+Native OpenOrbis application for PS4 firmware 9.00 with GoldHEN 2.4b18. It does not open the PS4 browser.
 
-## v1.12 changes
+## Controls
+- D-pad Up/Down: select a payload
+- X: send selected payload
+- Circle: refresh files
+- Options: exit
 
-This version follows the actual PS4 browser sample and the OpenOrbis homebrew package layout instead of dynamically loading SystemService by hand.
+## Payload directory
+Put compatible raw PS4 .bin payloads in:
 
-- Initializes `sceUserServiceInitialize(NULL)` before launching the browser.
-- Calls `sceSystemServiceLaunchWebBrowser(uri, NULL)` using the normal linked system-library import.
-- Links both `libSceSystemService` and `libSceUserService`.
-- Includes the OpenOrbis runtime package files: `sce_sys/about/right.sprx`, `sce_module/libc.prx`, and `sce_module/libSceFios2.prx`.
-- Opens the selector through the Git-Forge HTML Preview service, which fetches the commit-pinned HTML file and renders it as a web page. This avoids the `data:` URI and avoids jsDelivr's documented `text/plain` response for HTML files.
-- Uses a visible custom URL text field, which is easier to operate with the PS4 on-screen keyboard than a JavaScript prompt.
+    /data/GoldHEN-Quick-Launch/
 
-## Reference implementations
+The app creates the directory on first run. Transfer files using GoldHEN FTP on port 2121 or a file manager. The app scans regular .bin files and displays up to 128 entries. It rejects empty files, files larger than 64 MiB, and files that do not begin with the raw PS4 payload entry marker (0xE9).
 
-The browser call and UserService initialization follow the [PS4 browser sample in ps4-payload-dev/sdk](https://github.com/ps4-payload-dev/sdk/blob/908baf5b1ac3b48bac0bebf213753d65e25e3c77/samples/browser/main.c) and its [Makefile](https://github.com/ps4-payload-dev/sdk/blob/908baf5b1ac3b48bac0bebf213753d65e25e3c77/samples/browser/Makefile).
+## Sending
+The app connects to 127.0.0.1:9090 and sends the selected file's raw bytes over TCP. GoldHEN's BinLoader server must be enabled in GoldHEN settings. A completed TCP transfer does not prove the payload executed successfully.
 
-The package layout follows the [OpenOrbis hello_world sample Makefile](https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/blob/master/samples/hello_world/Makefile) and the [RommPS PS4 homebrew package recipe](https://github.com/s0liton/RommPS/blob/9d2df37dc69eb501c225210163266ddd83febde5/platform/ps4/ps4.mk).
-
-## Hosts
-
-- [Nazky PSFree](https://nazky.github.io/PSFree/)
-- [WebKitty](https://webkitty.arabpixel.net/)
-- [Raw13G](https://raw13g.github.io/)
-- [GamerHack G2All](https://gamerhack.github.io/g2all/)
-- [Karo218](https://karo218.ir/)
-- [PS4Boot](https://ps4boot.github.io/)
+GoldHEN documents BinLoader on port 9090 and warns that it is experimental; incompatible payloads can crash the console. Use payloads built for your exact firmware from trusted sources. The supplied GoldHEN archive contains GoldHEN itself and PPPwn stage2 binaries, not a ready-made menu of ordinary userland payloads. Do not treat goldhen.bin or stage2_9.00.bin as normal BinLoader payloads.
 
 ## Build
-
-GitHub Actions installs OpenOrbis Toolchain v0.5.4, validates the source, builds the ELF and SELF, checks the required dynamic imports, stages the OpenOrbis runtime modules, builds the PKG, checks the package layout, and uploads the final PKG.
-
-Download the artifact named **GoldHEN-Quick-Launch-v1.12** from the successful workflow run.
-
-## Limitations
-
-This is a homebrew PKG. Installing it requires an already-enabled homebrew environment and a package installer. It does not jailbreak the console or install GoldHEN.
-
-A successful build proves compilation and package structure, not that the browser opens on a physical PS4. The selector also relies on the external HTML Preview service to fetch the public page. Hardware testing is still required.
+Requires OpenOrbis PS4 Toolchain v0.5.4, clang/clang++, lld, make, and .NET 6 runtime. Set OO_PS4_TOOLCHAIN to the toolchain root and run make. GitHub Actions builds the PKG; a successful CI build still requires real-console testing.
