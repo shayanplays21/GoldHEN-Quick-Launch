@@ -19,7 +19,8 @@
 static const int WIDTH=1920, HEIGHT=1080;
 static const char *PAYLOAD_DIR="/data/GoldHEN-Quick-Launch";
 static const unsigned long long MAX_PAYLOAD=64ull*1024ull*1024ull;
-static std::vector<std::string> files;
+struct PayloadEntry { std::string name; std::string path; };
+static std::vector<PayloadEntry> files;
 static int selected=0, firstVisible=0, padHandle=-1;
 static std::string status="GOLDHEN BINLOADER :9090";
 static int frameId=0;
@@ -45,20 +46,27 @@ static void drawText(Scene2D*s,int x,int y,const std::string&v,Color c,int scale
  for(int r=0;r<7;r++)for(int k=0;k<5;k++)if(g[r]&(1<<(4-k)))s->DrawRectangle(x+k*scale,y+r*scale,scale,scale,c);
  x+=6*scale;if(x>WIDTH-24)break;}
 }
-static void refreshFiles(){
- files.clear();mkdir(PAYLOAD_DIR,0777);DIR*d=opendir(PAYLOAD_DIR);
- if(!d){status="CANNOT OPEN /DATA/GOLDHEN-QUICK-LAUNCH";return;}
- dirent*e;while((e=readdir(d))&&files.size()<128){std::string n=e->d_name;if(n=="."||n==".."||n.size()<4)continue;
+static void scanPayloadDir(const char *dir, bool builtIn){
+ DIR*d=opendir(dir);if(!d)return;dirent*e;
+ while((e=readdir(d))&&files.size()<128){std::string n=e->d_name;if(n=="."||n==".."||n.size()<4)continue;
  std::string ext=n.substr(n.size()-4);for(char&c:ext)c=(char)std::tolower((unsigned char)c);if(ext!=".bin")continue;
- std::string path=std::string(PAYLOAD_DIR)+"/"+n;struct stat st;if(stat(path.c_str(),&st)||!S_ISREG(st.st_mode)||st.st_size<=0)continue;files.push_back(n);}
- closedir(d);std::sort(files.begin(),files.end());if(selected>=(int)files.size())selected=files.empty()?0:(int)files.size()-1;
+ std::string path=std::string(dir)+"/"+n;struct stat st;if(stat(path.c_str(),&st)||!S_ISREG(st.st_mode)||st.st_size<=0)continue;
+ bool duplicate=false;for(const auto&p:files)if(p.name==n){duplicate=true;break;}if(!duplicate)files.push_back({n,path});}
+ closedir(d);
+}
+static void refreshFiles(){
+ files.clear();mkdir(PAYLOAD_DIR,0777);
+ scanPayloadDir("/app0/payloads",true);
+ scanPayloadDir(PAYLOAD_DIR,false);
+ std::sort(files.begin(),files.end(),[](const PayloadEntry&a,const PayloadEntry&b){return a.name<b.name;});
+ if(selected>=(int)files.size())selected=files.empty()?0:(int)files.size()-1;
  if(selected<firstVisible)firstVisible=selected;if(selected>=firstVisible+10)firstVisible=selected-9;
- status=files.empty()?"NO .BIN FILES FOUND - COPY FILES TO THE FOLDER":"FOUND "+std::to_string(files.size())+" PAYLOAD(S)";
+ status=files.empty()?"NO PAYLOADS FOUND":std::to_string(files.size())+" PAYLOADS - BUILT-IN + CUSTOM";
 }
 static bool sendAll(int fd,const char*p,size_t n){while(n){ssize_t sent=send(fd,p,n,0);if(sent<0){if(errno==EINTR)continue;return false;}if(sent==0)return false;p+=sent;n-=(size_t)sent;}return true;}
 static void sendSelected(){
  if(files.empty()){status="NO PAYLOAD SELECTED";return;}
- std::string path=std::string(PAYLOAD_DIR)+"/"+files[selected];struct stat st;
+ std::string path=files[selected].path;struct stat st;
  if(stat(path.c_str(),&st)||!S_ISREG(st.st_mode)||st.st_size<=0){status="FILE MISSING OR EMPTY - REFRESH";return;}
  if((unsigned long long)st.st_size>MAX_PAYLOAD){status="FILE TOO LARGE - 64 MB LIMIT";return;}
  FILE*f=fopen(path.c_str(),"rb");if(!f){status="CANNOT READ PAYLOAD";return;}
@@ -71,17 +79,27 @@ static void sendSelected(){
  char buffer[32768];unsigned long long total=0;bool ok=true;
  for(;;){size_t n=fread(buffer,1,sizeof(buffer),f);if(n&&!sendAll(fd,buffer,n)){ok=false;break;}total+=n;if(n<sizeof(buffer)){if(ferror(f))ok=false;break;}}
  shutdown(fd,SHUT_WR);close(fd);fclose(f);
- status=(ok&&total==(unsigned long long)st.st_size)?"TRANSFER SENT: "+files[selected]:"TRANSFER FAILED - RESTART BINLOADER BEFORE RETRY";
+ status=(ok&&total==(unsigned long long)st.st_size)?"TRANSFER SENT: "+files[selected].name:"TRANSFER FAILED - RESTART BINLOADER BEFORE RETRY";
 }
 static void render(Scene2D*s){
- s->FrameBufferFill(color(9,14,25));s->DrawRectangle(0,0,WIDTH,138,color(17,31,51));s->DrawRectangle(64,52,12,48,color(0,177,255));
- drawText(s,102,48,"GOLDHEN QUICK LAUNCH",color(245,249,255),5);drawText(s,102,100,"NATIVE PAYLOAD MANAGER  -  FIRMWARE 9.00",color(130,176,215),2);
- s->DrawRectangle(64,174,1792,748,color(18,26,41));drawText(s,104,210,"PAYLOAD LIBRARY",color(0,190,255),3);
- drawText(s,104,258,"FOLDER: /DATA/GOLDHEN-QUICK-LAUNCH",color(150,173,198),2);
- if(files.empty()){drawText(s,132,405,"NO PAYLOADS FOUND",color(245,247,250),4);drawText(s,132,474,"COPY COMPATIBLE RAW PS4 BIN FILES INTO THE FOLDER",color(150,176,200),2);drawText(s,132,520,"PRESS CIRCLE TO REFRESH THE LIST",color(150,176,200),2);}
- else{int end=std::min((int)files.size(),firstVisible+10);for(int i=firstVisible;i<end;i++){int y=320+(i-firstVisible)*56;if(i==selected)s->DrawRectangle(104,y-13,1700,46,color(24,87,132));drawText(s,130,y,files[i],color(240,245,250),3);}}
- s->DrawRectangle(64,946,1792,82,color(17,31,51));drawText(s,94,976,"X  SEND PAYLOAD",color(60,207,255),2);drawText(s,510,976,"O  REFRESH",color(225,230,238),2);drawText(s,900,976,"UP/DOWN  SELECT",color(225,230,238),2);drawText(s,1430,976,"OPTIONS  EXIT",color(225,230,238),2);
- s->DrawRectangle(64,1042,1792,28,color(26,39,58));drawText(s,82,1049,status,color(176,207,228),1);
+ s->FrameBufferFill(color(0,0,0));
+ drawText(s,110,74,"GOLDHEN PAYLOADS",color(245,245,245),5);
+ drawText(s,112,126,"PS4 FIRMWARE 9.00",color(125,125,125),2);
+ s->DrawRectangle(110,170,1700,2,color(65,65,65));
+ if(files.empty()){
+  drawText(s,130,250,"NO PAYLOADS FOUND",color(230,230,230),3);
+  drawText(s,130,310,"BUILT-IN PAYLOADS WILL APPEAR HERE",color(130,130,130),2);
+ }else{
+  int end=std::min((int)files.size(),firstVisible+10);
+  for(int i=firstVisible;i<end;i++){
+   int y=220+(i-firstVisible)*62;
+   if(i==selected){s->DrawRectangle(110,y-10,7,42,color(80,210,110));drawText(s,140,y,files[i].name,color(100,230,130),3);}
+   else drawText(s,140,y,files[i].name,color(225,225,225),3);
+  }
+ }
+ s->DrawRectangle(110,910,1700,2,color(65,65,65));
+ drawText(s,112,946,"UP / DOWN  SELECT     X  LOAD     O  REFRESH     OPTIONS  EXIT",color(185,185,185),2);
+ drawText(s,112,1000,status,color(130,130,130),2);
 }
 int main(){
  setvbuf(stdout,NULL,_IONBF,0);int ur=sceUserServiceInitialize(NULL);bool initialized=(ur==0);
