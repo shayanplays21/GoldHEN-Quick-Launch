@@ -57,7 +57,7 @@ sce_module/libSceFios2.prx: Makefile
 	test -s $(TOOLCHAIN)/src/modules/libSceFios2.prx
 	cp $(TOOLCHAIN)/src/modules/libSceFios2.prx $@
 pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx $(BUILTIN_FILES)
-	@for f in $(BUILTIN_FILES); do test -s "$f" || exit 1; test "$(od -An -tx1 -N1 "$f" | xargs)" = "e9" || { echo "Invalid PS4 payload: $f"; exit 1; }; done
+	@for f in $(BUILTIN_FILES); do test -s "$$f" || { echo "Empty payload: $$f"; exit 1; }; first="$$(od -An -tx1 -N1 "$$f" | xargs)"; echo "Checking $$f (first byte $$first)"; test "$$first" = "e9" || { echo "Unexpected entry byte in payload: $$f"; exit 1; }; done
 	$(CREATE_GP4) -out $@ --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx $(BUILTIN_FILES)"
 $(CONTENT_ID).pkg: pkg.gp4
 	$(PKGTOOL) pkg_build $< .
