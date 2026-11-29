@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>GoldHEN Quick Launch</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111c2e;--line:#263750;--muted:#9aabc2;--accent:#56d6a0}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#183451 0,transparent 55%),var(--bg);color:#f4f7fb;font:20px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(980px,94vw);margin:0 auto;padding:36px 0 48px}header{text-align:center;margin-bottom:28px}.eyebrow{color:var(--accent);font-size:14px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:10px 0}header p,.hint{color:var(--muted);margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.host,.custom{background:linear-gradient(145deg,#14243a,#0e1727);border:1px solid var(--line);border-radius:16px;padding:20px;color:inherit;text-decoration:none;display:block;min-height:104px;transition:border-color .15s,transform .15s}
+.host strong{display:block;font-size:23px}.host span{color:var(--muted);font-size:15px;overflow-wrap:anywhere}.host:focus,.host:hover,.custom:focus-within{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+.custom{margin-top:18px}.custom label{display:block;font-weight:700;margin-bottom:10px}.entry{display:flex;gap:10px}.entry input{min-width:0;flex:1;background:#080f1c;border:1px solid #40536e;border-radius:10px;color:white;padding:14px;font:inherit;font-size:17px}.entry button{background:var(--accent);border:0;border-radius:10px;padding:0 22px;color:#07140f;font:700 17px system-ui;cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:14px;margin-top:22px}.status{min-height:26px;color:#ffd27d;font-size:15px;margin-top:8px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}main{padding-top:24px}.entry{flex-direction:column}.entry button{padding:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">PS4 • Firmware 9.00 shortcut</div><h1>GoldHEN Quick Launch</h1><p>Choose a host to open it in the PS4 Internet Browser.</p></header>
+<section class="grid" aria-label="Jailbreak hosts">
+<a class="host" href="https://nazky.github.io/PSFree/"><strong>Nazky PSFree</strong><span>nazky.github.io/PSFree/</span></a>
+<a class="host" href="https://webkitty.arabpixel.net/"><strong>WebKitty</strong><span>webkitty.arabpixel.net</span></a>
+<a class="host" href="https://raw13g.github.io/"><strong>Raw13G</strong><span>raw13g.github.io</span></a>
+<a class="host" href="https://gamerhack.github.io/g2all/"><strong>GamerHack G2All</strong><span>gamerhack.github.io/g2all/</span></a>
+<a class="host" href="https://karo218.ir/"><strong>Karo218</strong><span>karo218.ir</span></a>
+<a class="host" href="https://ps4boot.github.io/"><strong>PS4Boot</strong><span>ps4boot.github.io</span></a>
+</section>
+<section class="custom">
+<label for="customUrl">Custom URL</label>
+<div class="entry"><input id="customUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com"><button id="go" type="button">Open</button></div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+</section>
+<footer>Only open hosts you trust. This shortcut opens a website; it does not jailbreak the console by itself.</footer>
+</main>
+<script>
+(() => {
+ const input=document.getElementById('customUrl');
+ const status=document.getElementById('status');
+ try { input.value=localStorage.getItem('ghql-custom-url')||''; } catch (_) {}
+ function openCustom(){
+   let value=input.value.trim();
+   if(!value){status.textContent='Enter a website address first.';input.focus();return;}
+   if(!/^https?:\/\//i.test(value)) value='https://'+value;
+   try { const u=new URL(value); if(!['http:','https:'].includes(u.protocol)) throw new Error(); value=u.href; }
+   catch(_){status.textContent='That URL does not look valid.';input.focus();return;}
+   try {localStorage.setItem('ghql-custom-url',value);} catch (_) {}
+   location.href=value;
+ }
+ document.getElementById('go').addEventListener('click',openCustom);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter')openCustom();});
+ document.querySelectorAll('.host').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('ghql-last-host',a.href);}catch(_){}}));
+})();
+</script>
+</body></html>
