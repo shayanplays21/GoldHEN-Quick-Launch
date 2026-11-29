@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <stdint.h>
 
 int32_t sceSystemServiceLaunchWebBrowser(const char *uri, void *param);
