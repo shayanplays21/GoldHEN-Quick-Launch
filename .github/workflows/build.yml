@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pkg-build
+  group: goldhen-quick-launch-pkg
   cancel-in-progress: true
 
 jobs:
@@ -18,11 +18,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang lld make python3-pip
+          sudo apt-get install -y build-essential clang lld make python3-pip file
           python3 -m pip install --user Pillow
+
       - name: Install OpenOrbis toolchain
         run: |
           mkdir -p "$RUNNER_TEMP/openorbis"
@@ -30,25 +32,32 @@ jobs:
           mkdir -p "$RUNNER_TEMP/openorbis/unpacked"
           tar -xzf "$RUNNER_TEMP/openorbis/toolchain.tar.gz" -C "$RUNNER_TEMP/openorbis/unpacked"
           TOOL="$(find "$RUNNER_TEMP/openorbis/unpacked" -type f -name create-fself -print -quit)"
-          if [ -z "$TOOL" ]; then echo "create-fself was not found in the toolchain archive"; exit 1; fi
+          test -n "$TOOL"
           ROOT="$(dirname "$(dirname "$(dirname "$TOOL")")")"
           echo "OO_PS4_TOOLCHAIN=$ROOT" >> "$GITHUB_ENV"
-          echo "$ROOT/bin/linux" >> "$GITHUB_PATH"
+          test -x "$ROOT/bin/linux/create-fself"
           test -x "$ROOT/bin/linux/create-gp4"
           test -x "$ROOT/bin/linux/PkgTool.Core"
+
       - name: Install .NET runtime for package tools
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
+
+      - name: Validate source project
+        run: python3 scripts/validate_project.py
+
       - name: Generate package icon
         run: |
           mkdir -p sce_sys
           python3 scripts/make_icon.py
-      - name: Build PS4 PKG
+
+      - name: Build PS4 package
         env:
           DOTNET_ROLL_FORWARD: Major
         run: make
-      - name: Validate package outputs
+
+      - name: Validate package contents
         run: |
           test -s eboot.bin
           test -s sce_sys/param.sfo
@@ -56,10 +65,11 @@ jobs:
           test -s pkg.gp4
           test -s IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
           file eboot.bin IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
-          ls -lh eboot.bin IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
-      - name: Upload PKG artifact
+          ls -lh IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
+
+      - name: Upload installable package artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GoldHEN-Quick-Launch-PS4-PKG
-          path: '*.pkg'
+          name: GoldHEN-Quick-Launch-v1.10
+          path: IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
           if-no-files-found: error
