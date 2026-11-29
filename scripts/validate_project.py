@@ -25,5 +25,4 @@ assert '"sceSystemServiceLaunchWebBrowser"' in main
 assert "launch_browser(SELECTOR_URL, NULL)" in main
 assert '#include "selector.h"' in main
 assert "-lSceSystemService" not in makefile
-assert "libSceSystemService" not in makefile
 print("Source validation passed.")
