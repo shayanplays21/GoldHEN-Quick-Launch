@@ -12,14 +12,14 @@ PKGTOOL := $(TOOLCHAIN)/bin/linux/PkgTool.Core
 CREATE_FSELF := $(TOOLCHAIN)/bin/linux/create-fself
 CREATE_GP4 := $(TOOLCHAIN)/bin/linux/create-gp4
 BUILTIN_PAYLOADS := app2usb.bin backup.bin disable_aslr.bin disable_updates.bin dumper.bin enable_updates.bin ftp.bin history_blocker.bin restore.bin todex.bin
-BUILTIN_FILES := $(addprefix payloads/,$(BUILTIN_PAYLOADS))
+BUILTIN_FILES := $(BUILTIN_PAYLOADS)
 .PHONY: all clean payloads
 all: $(CONTENT_ID).pkg
 $(INTDIR):
 	mkdir -p $(INTDIR)
 payloads:
 	mkdir -p payloads
-payloads/%.bin: | payloads
+%.bin: | payloads
 	curl -fL --retry 3 "https://raw.githubusercontent.com/hippie68/hippie68.github.io/main/900/$*.bin" -o "$@"
 $(INTDIR)/main.o: src/main.cpp src/graphics.h | $(INTDIR)
 	clang++ $(CXXFLAGS) -Isrc -o $@ $<
@@ -62,4 +62,4 @@ pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx 
 $(CONTENT_ID).pkg: pkg.gp4
 	$(PKGTOOL) pkg_build $< .
 clean:
-	rm -rf $(INTDIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx
+	rm -rf $(INTDIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx $(BUILTIN_FILES)
