@@ -20,8 +20,7 @@ for label, url in required_hosts.items():
     assert url in html, f"Missing host URL: {url}"
 
 assert 'id="custom-url"' in html and "function openCustom()" in html
-assert "https://cdn.jsdelivr.net/gh/shayanplays21/GoldHEN-Quick-Launch@" in main
-assert "/assets/selector.html" in main
+assert "https://html-preview.github.io/?url=" in main
 assert "sceUserServiceInitialize(NULL)" in main
 assert "sceSystemServiceLaunchWebBrowser(SELECTOR_URL, NULL)" in main
 assert "sceUserServiceTerminate()" in main

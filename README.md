@@ -10,7 +10,7 @@ This version follows the actual PS4 browser sample and the OpenOrbis homebrew pa
 - Calls `sceSystemServiceLaunchWebBrowser(uri, NULL)` using the normal linked system-library import.
 - Links both `libSceSystemService` and `libSceUserService`.
 - Includes the OpenOrbis runtime package files: `sce_sys/about/right.sprx`, `sce_module/libc.prx`, and `sce_module/libSceFios2.prx`.
-- Opens a commit-pinned HTTPS selector page served as HTML by jsDelivr. It no longer depends on a `data:` URL.
+- Opens the selector through the Git-Forge HTML Preview service, which fetches the commit-pinned HTML file and renders it as a web page. This avoids the `data:` URI and avoids jsDelivr's documented `text/plain` response for HTML files.
 - Uses a visible custom URL text field, which is easier to operate with the PS4 on-screen keyboard than a JavaScript prompt.
 
 ## Reference implementations
@@ -38,4 +38,4 @@ Download the artifact named **GoldHEN-Quick-Launch-v1.12** from the successful w
 
 This is a homebrew PKG. Installing it requires an already-enabled homebrew environment and a package installer. It does not jailbreak the console or install GoldHEN.
 
-A successful build proves compilation and package structure, not that the browser opens on a physical PS4. Hardware testing is still required.
+A successful build proves compilation and package structure, not that the browser opens on a physical PS4. The selector also relies on the external HTML Preview service to fetch the public page. Hardware testing is still required.
