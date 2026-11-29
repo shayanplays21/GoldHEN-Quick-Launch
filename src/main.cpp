@@ -56,7 +56,7 @@ static void scanPayloadDir(const char *dir, bool builtIn){
 }
 static void refreshFiles(){
  files.clear();mkdir(PAYLOAD_DIR,0777);
- scanPayloadDir("/app0/payloads",true);
+ scanPayloadDir("/app0",true);
  scanPayloadDir(PAYLOAD_DIR,false);
  std::sort(files.begin(),files.end(),[](const PayloadEntry&a,const PayloadEntry&b){return a.name<b.name;});
  if(selected>=(int)files.size())selected=files.empty()?0:(int)files.size()-1;
