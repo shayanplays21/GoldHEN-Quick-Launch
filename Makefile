@@ -1,12 +1,12 @@
 TITLE       := GoldHEN Quick Launch
-VERSION     := 1.10
+VERSION     := 1.11
 TITLE_ID    := BREW00991
 CONTENT_ID  := IV0000-BREW00991_00-QUICKLAUNCH00001
 
 TOOLCHAIN   := $(OO_PS4_TOOLCHAIN)
 INTDIR      := build
 CFLAGS      := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -I$(INTDIR)
-LDFLAGS     := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib -lc -lkernel -lSceSystemService $(TOOLCHAIN)/lib/crt1.o
+LDFLAGS     := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib -lc -lkernel $(TOOLCHAIN)/lib/crt1.o
 PKGTOOL     := $(TOOLCHAIN)/bin/linux/PkgTool.Core
 CREATE_FSELF:= $(TOOLCHAIN)/bin/linux/create-fself
 CREATE_GP4  := $(TOOLCHAIN)/bin/linux/create-gp4
@@ -25,6 +25,8 @@ $(INTDIR)/main.o: src/main.c $(INTDIR)/selector.h
 
 eboot.bin: $(INTDIR)/main.o
 	ld.lld $(INTDIR)/main.o -o $(INTDIR)/launcher.elf $(LDFLAGS)
+	readelf -d $(INTDIR)/launcher.elf > $(INTDIR)/dynamic-dependencies.txt
+	! grep -q 'libSceSystemService' $(INTDIR)/dynamic-dependencies.txt
 	$(CREATE_FSELF) -in=$(INTDIR)/launcher.elf -out=$(INTDIR)/launcher.oelf --eboot "eboot.bin" --paid 0x3800000000000011
 
 sce_sys/param.sfo: Makefile

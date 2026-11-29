@@ -1,14 +1,17 @@
 # GoldHEN Quick Launch
 
-A minimal PS4 homebrew launcher project. The app loads the PS4 SystemService module, then asks the built-in browser to open a self-contained host selector.
+A minimal PS4 homebrew launcher. It opens the PS4 built-in browser on a selector page containing six host shortcuts and a custom URL option.
 
-## What changed in v1.10
+## v1.11 runtime fix
 
-- Rebuilt the source layout instead of hand-maintaining a long base64 string in C.
-- The selector is now maintained as readable HTML in `assets/selector.html` and embedded automatically during the build.
-- **Loads `libSceSystemService.sprx` before calling** `sceSystemServiceLaunchWebBrowser`. The previous version called the browser function without explicitly loading its module, which could crash during startup.
-- Removed unused UserService linking and unrelated sample-module files.
-- Added source validation before the package build and stricter artifact checks.
+The browser API is **not** linked as a normal SystemService dependency. The app now:
+
+1. Loads /system/common/lib/libSceSystemService.sprx using sceKernelLoadStartModule.
+2. Resolves sceSystemServiceLaunchWebBrowser from that module with sceKernelDlsym.
+3. Checks both calls for errors and checks that the resolved function pointer is non-null.
+4. Calls the resolved function with the selector URL.
+
+This follows the PS4 userland module-loading and symbol-resolution model documented by PS4 SDK references. The build also inspects the ELF dynamic dependencies and fails if a direct libSceSystemService dependency sneaks back in.
 
 ## Hosts
 
@@ -23,17 +26,12 @@ The selector also supports a custom HTTP or HTTPS URL.
 
 ## Build
 
-The GitHub Actions workflow installs OpenOrbis Toolchain v0.5.4, validates the source, generates the embedded selector header and icon, builds the SELF, creates the PKG, checks the expected outputs, and uploads only the final PKG.
+The GitHub Actions workflow installs OpenOrbis Toolchain v0.5.4, validates the source, generates the selector header and package icon, builds the ELF/SELF/PKG, checks the ELF dependencies and package contents, and uploads the final PKG.
 
-1. Open **Actions**.
-2. Select **Build GoldHEN Quick Launch**.
-3. Run the workflow or push a commit to `main`.
-4. Download the artifact named **GoldHEN-Quick-Launch-v1.10**.
+Download the artifact named **GoldHEN-Quick-Launch-v1.11** from the successful workflow run.
 
-## Install and limitations
+## Limitations
 
 This is a homebrew PKG. Installing it requires an already-enabled homebrew environment and a package installer. It does not jailbreak the console or install GoldHEN.
 
-The browser must accept the embedded `data:text/html;base64,` selector URL. The selected host still needs internet access, and host compatibility depends on the console firmware and the host itself.
-
-**Build success is not proof of console runtime success.** The package must still be tested on a PS4. If it fails, report the exact error and whether it appears immediately or after the browser launch attempt.
+The build can verify compilation, ELF dependencies, and package structure, but it cannot emulate the PS4 browser or prove the launcher works on physical firmware. Hardware testing is still required.
