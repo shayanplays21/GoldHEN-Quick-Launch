@@ -48,6 +48,15 @@ jobs:
         env:
           DOTNET_ROLL_FORWARD: Major
         run: make
+      - name: Validate package outputs
+        run: |
+          test -s eboot.bin
+          test -s sce_sys/param.sfo
+          test -s sce_sys/icon0.png
+          test -s pkg.gp4
+          test -s IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
+          file eboot.bin IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
+          ls -lh eboot.bin IV0000-BREW00991_00-QUICKLAUNCH00001.pkg
       - name: Upload PKG artifact
         uses: actions/upload-artifact@v4
         with:
