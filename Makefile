@@ -1,7 +1,7 @@
 TITLE       := GoldHEN Quick Launch
 VERSION     := 1.00
-TITLE_ID    := QHST00001
-CONTENT_ID  := IV0000-QHST00001_00-QUICKLAUNCH00001
+TITLE_ID    := BREW00991
+CONTENT_ID  := IV0000-BREW00991_00-QUICKLAUNCH00001
 LIBS        := -lc -lkernel -lSceSystemService -lSceUserService
 
 TOOLCHAIN   := $(OO_PS4_TOOLCHAIN)
@@ -48,9 +48,14 @@ sce_sys/param.sfo: Makefile
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_setentry $@ TITLE_ID --type Utf8 --maxsize 12 --value '$(TITLE_ID)'
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 
-$(CONTENT_ID).pkg: eboot.bin sce_sys/param.sfo sce_sys/icon0.png
-	$(TOOLCHAIN)/bin/$(CDIR)/create-gp4 -out pkg.gp4 --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png"
-	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core pkg_build pkg.gp4 .
+pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png
+	@test -s eboot.bin
+	@test -s sce_sys/param.sfo
+	@test -s sce_sys/icon0.png
+	$(TOOLCHAIN)/bin/$(CDIR)/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "$^"
+
+$(CONTENT_ID).pkg: pkg.gp4
+	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core pkg_build $< .
 
 clean:
 	rm -rf $(INTDIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo
