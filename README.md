@@ -28,7 +28,7 @@ Place additional raw PS4 `.bin` files in:
 
     /data/GoldHEN-Quick-Launch/
 
-The app scans that folder as well as its built-in `/app0/payloads/` folder. Use GoldHEN FTP (port 2121) or a file manager to copy custom files.
+The app scans that folder as well as its built-in `/app0/` folder. Use GoldHEN FTP (port 2121) or a file manager to copy custom files.
 
 ## Controls
 
