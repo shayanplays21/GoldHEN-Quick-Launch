@@ -54,6 +54,8 @@ jobs:
           python3 scripts/make_icon.py
 
       - name: Build PS4 PKG
+        env:
+          DOTNET_ROLL_FORWARD: Major
         run: make
 
       - name: Upload PKG artifact
