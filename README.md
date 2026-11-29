@@ -1,24 +1,44 @@
-# GoldHEN Quick Launch — Native PS4 payload manager
+# GoldHEN Payloads
 
-Native OpenOrbis application for PS4 firmware 9.00 with GoldHEN 2.4b18. It does not open the PS4 browser.
+A native PS4 payload menu for firmware 9.00 with GoldHEN 2.4b18.
 
-## Controls
-- D-pad Up/Down: select a payload
-- X: send selected payload
-- Circle: refresh files
-- Options: exit
+## Built-in payloads
 
-## Payload directory
-Put compatible raw PS4 .bin payloads in:
+The PKG downloads and bundles these firmware-9.00 payloads during the build:
+
+- App2USB
+- Backup
+- Disable ASLR
+- Disable Updates
+- App Dumper
+- Enable Updates
+- FTP Server
+- History Blocker
+- Restore
+- ToDex
+
+These are utility payloads compiled for the PS4 9.00 host by hippie68 from the projects credited in the upstream payload collection. The upstream source and attribution list is here:
+https://github.com/hippie68/hippie68.github.io#sources-of-all-payloads
+
+The payload binaries are fetched from the upstream `900/` directory at build time. GoldHEN itself is not included: this app is intended to run after GoldHEN is already active. Do not send `goldhen.bin` or PPPwn stage-2 binaries through the ordinary BinLoader menu.
+
+## Custom payloads
+
+Place additional raw PS4 `.bin` files in:
 
     /data/GoldHEN-Quick-Launch/
 
-The app creates the directory on first run. Transfer files using GoldHEN FTP on port 2121 or a file manager. The app scans regular .bin files and displays up to 128 entries. It rejects empty files, files larger than 64 MiB, and files that do not begin with the raw PS4 payload entry marker (0xE9).
+The app scans that folder as well as its built-in `/app0/payloads/` folder. Use GoldHEN FTP (port 2121) or a file manager to copy custom files.
 
-## Sending
-The app connects to 127.0.0.1:9090 and sends the selected file's raw bytes over TCP. GoldHEN's BinLoader server must be enabled in GoldHEN settings. A completed TCP transfer does not prove the payload executed successfully.
+## Controls
 
-GoldHEN documents BinLoader on port 9090 and warns that it is experimental; incompatible payloads can crash the console. Use payloads built for your exact firmware from trusted sources. The supplied GoldHEN archive contains GoldHEN itself and PPPwn stage2 binaries, not a ready-made menu of ordinary userland payloads. Do not treat goldhen.bin or stage2_9.00.bin as normal BinLoader payloads.
+- D-pad Up/Down: select
+- X: send selected payload
+- Circle: refresh
+- Options: exit
 
-## Build
-Requires OpenOrbis PS4 Toolchain v0.5.4, clang/clang++, lld, make, and .NET 6 runtime. Set OO_PS4_TOOLCHAIN to the toolchain root and run make. GitHub Actions builds the PKG; a successful CI build still requires real-console testing.
+GoldHEN BinLoader must be enabled on TCP port 9090. The app sends raw payload bytes to the local BinLoader. A successful transfer does not guarantee that the payload executed. Only use payloads intended for firmware 9.00; incompatible payloads can crash the console.
+
+## Build and testing
+
+GitHub Actions downloads the built-in payloads, verifies that each is non-empty and starts with the raw PS4 payload entry byte, then packages them into the PKG. A successful CI build verifies compilation and package structure, not real-console operation.
